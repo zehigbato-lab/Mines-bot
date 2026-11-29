@@ -3,119 +3,278 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MINES AI GRID</title>
+<title>MINES AI PREDICTOR</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#080d1c">
+<meta name="theme-color" content="#131313">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="MINES GRID">
+<meta name="apple-mobile-web-app-title" content="MINES AI">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
-:root{color-scheme:dark;--bg:#080d1c;--panel:#181c33;--in:#0b0f1f;--text:#eef3ff;--mute:#8d9bb8;--gold:#f2c14e;--green:#22d27a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080d1c}}
-:root[data-theme="dark"]{--bg:#080d1c}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{
+  color-scheme:dark;
+  --bg:#070c1a;--panel:#111a30;--panel2:#0a1224;--line:#22304f;--text:#eef3ff;--mute:#8d9bb8;
+  --tile1:#2fb3cf;--tile2:#12718a;--blue:#0a74ff;--green:#22d27a;--gold:#f2c14e;--red:#ff5c6c;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#070c1a}}
+:root[data-theme="dark"]{--bg:#070c1a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#080d1c radial-gradient(800px 500px at 50% 0,#10224a,#080d1c 65%);color:var(--text);font:16px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;min-height:100vh}
-main{max-width:460px;margin:0 auto;padding:16px 14px 36px}
-h1{margin:0;text-align:center;font:800 22px Georgia,serif;letter-spacing:.04em;color:var(--gold)}
-h1 span{color:#35c3e0}
-.sub{text-align:center;color:var(--mute);font-size:13.5px;margin:4px 0 14px}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#080d1c radial-gradient(800px 500px at 50% 0,#10224a,#080d1c 65%);color:var(--text);font:16px/1.4 "Segoe UI",Roboto,system-ui,sans-serif;min-height:100vh}
+main{max-width:460px;margin:0 auto;padding:14px 14px 104px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.logo{font:800 17px Georgia,serif;letter-spacing:.04em;color:var(--gold)}
+.logo span{color:var(--green)}.hdr{display:flex;align-items:center;gap:12px;background:#131313;margin:-14px -14px 0;padding:0 14px;height:69px}.back{background:none;border:0;color:#fff;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;flex:1;text-align:left;padding:8px 0}.cur2{text-align:right;color:#fff;line-height:1.1}.cur2 small{display:block;font-size:12px;color:#9aa0b0;font-weight:600}.cur2 b{font-size:15px}.dep{background:#08b551;color:#fff;border:0;border-radius:9px;padding:0 12px;height:31px;font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}.bm{background:#262626;border:0;border-radius:8px;width:31px;height:31px;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}.bm svg{width:15px;height:15px}.ic svg,.wal svg,.how svg{width:16px;height:16px}.bar{display:flex;align-items:center;gap:8px;margin:0 -14px 14px;padding:9px 14px;background:#0a1124}.bar .sp{flex:1}.ic,.wal,.how{background:#141b34;border:0;border-radius:9px;color:#fff;font-family:inherit;font-size:13px;font-weight:500;display:flex;align-items:center;gap:7px;padding:0 11px;height:33px;cursor:pointer;white-space:nowrap}.ic.off{opacity:.55}.wal i{font-style:normal;color:#7d89a8}.dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:30;padding:16px}.dlg.show{display:flex}.dlg .card{background:#181c33;border-radius:22px;padding:20px;max-width:420px;width:100%;max-height:80vh;overflow:auto}.dlg h2{margin:0 0 10px;font-size:20px}.dlg ol{padding-left:20px;margin:0 0 10px;font-size:14.5px}.dlg p{font-size:13px;color:var(--mute)}
+.pill{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600}
+.pill small{color:var(--mute);font-weight:500}
 .frame{padding:clamp(14px,5vw,22px);border-radius:38px;border:4px solid transparent;background:linear-gradient(160deg,#0c1328,#080d1c) padding-box,linear-gradient(160deg,#5f86b3,#223f6e 50%,#4f78a8) border-box;box-shadow:inset 0 0 40px #0a2a6a33,0 0 20px #2a6df455,0 12px 30px #000a}
 .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(12px,3.8vw,18px)}
-.cell{aspect-ratio:1;border-radius:22%;border:3px solid #7f8fb0;border-top-color:#8fc6d9;border-bottom-color:#7fd0e2;background:radial-gradient(circle at 30% 78%,#0a566b66 0 10%,transparent 11%),radial-gradient(circle at 66% 38%,#0a566b44 0 13%,transparent 14%),linear-gradient(180deg,#38b8d4 0%,#1c97b0 45%,#0d6a82 100%);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .15s,filter .2s;box-shadow:inset 0 2px 3px #c4f3fb66,inset 0 0 10px #7fe3f544,inset 0 -5px 7px #0a506666,0 0 10px #35c3e044,0 6px 12px #000a,0 0 0 3px #0e1630}
-.cell:active{transform:scale(.91);filter:brightness(1.3)}
-.cell.sel,.cell.rec{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 18px #f2c14e88;animation:pulse 1.6s ease-in-out infinite}
-.cell.out{background:transparent;border-color:transparent;box-shadow:none;animation:pop .3s}
-.cell.out.rec{box-shadow:0 0 0 2px var(--gold),0 0 18px #f2c14e88;border-color:var(--gold)}
-.cell.ghost{opacity:.55}
+.cell{aspect-ratio:1;border-radius:22%;border:3px solid #7f8fb0;border-top-color:#8fc6d9;border-bottom-color:#7fd0e2;background:radial-gradient(circle at 30% 78%,#0a566b66 0 10%,transparent 11%),radial-gradient(circle at 66% 38%,#0a566b44 0 13%,transparent 14%),linear-gradient(180deg,#38b8d4 0%,#1c97b0 45%,#0d6a82 100%);color:#fff;font-size:28px;cursor:pointer;display:grid;place-items:center;transition:transform .15s,filter .2s,box-shadow .25s;box-shadow:inset 0 2px 3px #c4f3fb66,inset 0 0 10px #7fe3f544,inset 0 -5px 7px #0a506666,0 0 10px #35c3e044,0 6px 12px #000a,0 0 0 3px #0e1630}
+.cell:active{transform:scale(.91);filter:brightness(1.3)}@media (hover:hover){.cell:not(.safe):not(.mine):hover{filter:brightness(1.12)}}
+.cell.rec{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 18px #f2c14e88;animation:pulse 1.6s ease-in-out infinite}
+.cell.safe{background:transparent;border-color:transparent;box-shadow:none;animation:pop .3s}
+.cell.mine{background:transparent;border-color:transparent;box-shadow:none;animation:pop .3s}
+.cell.ghost{opacity:.9}.cell svg{width:134%!important;height:134%!important;max-width:none;flex:none}.cell.safe,.cell.mine{overflow:visible}
 .cell:focus-visible,.btn:focus-visible,.arr:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.cell svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px #000a)}
 @keyframes pulse{50%{box-shadow:0 0 0 2px var(--gold),0 0 28px #f2c14ecc}}
 @keyframes pop{0%{transform:scale(.4);opacity:.3}60%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-radius:26px;padding:14px;margin-top:12px}
-.sel2{display:flex;align-items:center;gap:6px;background:var(--in);border-radius:22px;padding:8px 10px;min-width:150px;justify-content:space-between;text-align:center}
-.arr{width:34px;height:40px;border:0;background:transparent;color:#8f9bd8;font-size:26px;cursor:pointer}
-.arr:disabled{opacity:.3}
-.sel2 b{font-size:27px;line-height:1.05}
-.sel2 small{display:block;font-size:13px;color:var(--mute);font-weight:500}
-.lbl{font-size:14px;color:var(--mute)}
-.btn{width:100%;margin-top:12px;border:0;border-radius:16px;padding:17px;background:#0a75ff;color:#fff;font-family:inherit;font-size:18px;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:transform .15s}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#181c33;border-radius:26px;padding:14px;margin-top:12px}
+.gain small{display:block;color:var(--green);font-size:14px}
+.gain b{font-size:19px;font-weight:700;white-space:nowrap}.gain{display:flex;align-items:center;gap:10px}.cur{color:#6b7794}.nx small{display:block;color:var(--green);font-size:13px}.nx b{font-size:20px}.chp{background:#1a2742;border-radius:10px;padding:10px 12px;font-weight:700;font-size:15px;color:#6b7794}.chp.on{color:var(--text)}.lvh{display:flex;align-items:center;justify-content:space-between;gap:8px}.lvl{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;font-style:italic;letter-spacing:.02em}.tabs{display:flex;gap:6px}.tb{border:0;border-radius:10px;padding:10px 14px;font-family:inherit;font-size:15px;font-weight:600;cursor:pointer;background:#232a46;color:#8f9bb8}.tb.on{background:#0a75ff;color:#fff}.th,.lr{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;align-items:center}.th{font-size:12px;color:#7d89a8;margin:14px 0 6px}.th span:nth-child(n+2),.lr span:nth-child(n+2){text-align:right}.lr{padding:9px 0;border-top:1px solid #20274a;font-size:14px;animation:pop .3s}.lr .w{color:var(--green);font-weight:700}.lr .l{color:#7d89a8}.lr small{display:block;color:#7d89a8;font-size:12px}.lvn{font-size:11.5px;color:#7d89a8;margin:8px 0 0}.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,-150%);width:min(440px,calc(100% - 24px));background:linear-gradient(180deg,#1b2c4d,#14213c);border:1px solid #2c4470;border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;transition:transform .35s;z-index:20;box-shadow:0 8px 24px #000a}.toast.show{transform:translate(-50%,0)}.toast b{font-size:16px}.toast small{color:var(--mute)}.toast small em{color:var(--green);font-style:normal}.toast .amt2{background:#27406a;border-radius:999px;padding:8px 14px;font-weight:700;font-size:17px;white-space:nowrap}
+.sel{display:flex;align-items:center;gap:6px;background:#0b0f1f;border-radius:22px;padding:8px 10px;text-align:center;min-width:150px;justify-content:space-between}
+.sel .v{font-size:27px;font-weight:700;line-height:1.05}
+.sel .v small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.arr{width:34px;height:40px;border:0;border-radius:8px;background:transparent;color:#8f9bd8;font-size:26px;cursor:pointer}
+.arr:disabled{opacity:.3;cursor:default}
+.bet{display:flex;align-items:center;justify-content:space-between;background:#0a0e1d;border-radius:22px;padding:10px}
+.bet .arr{background:#161b31;width:48px;height:48px;border-radius:14px;color:#8892b5;font-size:24px}
+.bet .amt{flex:1;position:relative;min-height:44px;display:grid;place-items:center}.betv{font-size:28px;font-weight:700;pointer-events:none}.betv i{font-style:normal;color:#5d6a85}.bet input{position:absolute;inset:0;width:100%;height:100%;background:var(--panel2);border:0;color:var(--text);font-family:inherit;font-size:26px;font-weight:700;text-align:center;outline:none;opacity:0}.bet .amt:focus-within input{opacity:1}.bet .amt:focus-within .betv{visibility:hidden}.bet input:disabled{cursor:default}
+.btn{width:100%;padding:15px;border:0;border-radius:12px;font:700 18px inherit;cursor:pointer;margin-top:10px;transition:.2s}
+.play{background:#0a75ff;color:#fff;box-shadow:none;border-radius:16px;font-family:inherit;font-size:20px;font-weight:600;padding:17px}
+.play.cash{background:linear-gradient(90deg,#f7701b,#ffb24a);color:#fff;line-height:1.2}
+.analyse{background:transparent;border:1px solid var(--gold);color:var(--gold);font-size:15px;letter-spacing:.06em;font-weight:800}
 .btn:active{transform:scale(.98)}
-.msg{min-height:48px;margin-top:12px;text-align:center;font-size:14px}
+.msg{min-height:44px;margin-top:12px;font-size:14px;text-align:center}
 .msg em{color:var(--gold);font-style:normal;font-weight:700}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.stats div{background:var(--panel);border-radius:18px;padding:12px;font-size:12.5px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;color:var(--mute);margin-top:12px}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
 .stats strong{display:block;font-size:20px;color:var(--green)}
 .note{font-size:12.5px;color:var(--mute);border-left:3px solid var(--gold);padding-left:10px;margin-top:14px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:#0c1a29;border-top:1px solid #16293d;padding:10px 4px calc(10px + env(safe-area-inset-bottom,0px))}.nav .in{display:flex;width:100%;max-width:500px}.nav button{flex:1;background:none;border:0;color:#7c93ad;font-family:inherit;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;padding:2px 0;transition:color .2s}.nav button svg{width:26px;height:26px}.nav button.on{color:#fff}.nav button:active{transform:scale(.94)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (min-width:700px){main{max-width:500px;padding-top:30px}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa653"/><stop offset="1" stop-color="#d6431a"/></linearGradient><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3b6"/><stop offset=".5" stop-color="#ffb35e"/><stop offset="1" stop-color="#f2802f"/></linearGradient><linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f6ff"/><stop offset="1" stop-color="#68a2d2"/></linearGradient></defs></svg>
+<div id="dlg" class="dlg" role="dialog" aria-modal="true" aria-label="Comment jouer"><div class="card"><h2>Comment jouer</h2><ol><li>Choisissez le nombre de pièges et votre mise (crédits virtuels).</li><li>Appuyez sur Jouer, puis touchez les cases : chaque ⭐ augmente le multiplicateur.</li><li>Touchez Retirer pour encaisser. Une croix met fin à la manche et la mise est perdue.</li><li>Plus il y a de pièges, plus le gain est élevé, mais plus le risque est grand.</li></ol><p>Les pièges sont tirés au hasard : l’analyse ne prédit rien. Les cases dorées ont la même probabilité que les autres.</p><button class="btn play" id="dlgx">Compris</button></div></div>
+<div id="toast" class="toast" role="status"></div>
 <main>
-  <h1>MINES <span>AI</span> GRID</h1>
-  <p class="sub">Simulation pédagogique : 4 cases proposées par analyse</p>
+  <header class="hdr"><button class="back" id="back"><span style="color:#9aa0b0;font-size:22px;margin-right:8px;vertical-align:-2px">‹</span>Retour</button><div class="cur2"><small>XOF <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M5 9l7 7 7-7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></small><b id="bal">••••</b></div><button class="dep" id="refill">Effectuer un dépôt</button><button class="bm" aria-label="Favori"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="currentColor"/></svg></button></header>
+  <div class="bar"><button class="ic" id="mute" aria-label="Son"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#9db0d8"/><path d="M16 9l5 6M21 9l-5 6" stroke="#9db0d8" stroke-width="2" stroke-linecap="round"/></svg></button><div class="sp"></div><button class="wal" id="eye" aria-label="Afficher ou masquer le solde"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h13v3h1a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#9db0d8"/><circle cx="16.5" cy="13.5" r="1.4" fill="#171f38"/></svg><span id="bal2">••••</span></button><button class="how" id="how"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#8f9bd8"/><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="800" fill="#171f38" font-family="Arial">?</text></svg>Comment jouer</button></div>
 
   <div class="frame"><div class="grid" id="grid" role="grid" aria-label="Grille de 25 cases"></div></div>
 
-  <div class="row">
-    <span class="lbl">Choisissez jusqu’à 4 cases, ou laissez l’analyse en proposer 4.</span>
-    <div class="sel2"><button class="arr" id="mm" aria-label="Moins de pièges">‹</button><div><b id="mc">3</b><small>Pièges</small></div><button class="arr" id="mp" aria-label="Plus de pièges">›</button></div>
+  <div class="row" id="steprow" style="display:none">
+    <svg viewBox="0 0 64 64" width="42" height="42" aria-hidden="true" style="flex:none;filter:drop-shadow(0 2px 3px #0007)"><polygon points="32,8 39.05,24.29 56.73,25.97 43.41,37.71 47.28,55.03 32,46 16.72,55.03 20.59,37.71 7.27,25.97 24.95,24.29" fill="url(#sg1)" stroke="url(#sg1)" stroke-width="7" stroke-linejoin="round"/><polygon points="32,8 39.05,24.29 56.73,25.97 43.41,37.71 47.28,55.03 32,46 16.72,55.03 20.59,37.71 7.27,25.97 24.95,24.29" fill="url(#sg2)" stroke="url(#sg2)" stroke-width="3" stroke-linejoin="round" transform="translate(32 34) scale(.8) translate(-32 -34)"/></svg>
+    <div class="nx" style="flex:1"><small>Étape suivante</small><b id="nextamt">0</b></div>
+    <div id="chips" style="display:flex;gap:8px"></div>
+  </div>
+  <div class="row" id="gainrow">
+    <div class="gain"><svg viewBox="0 0 64 64" width="42" height="42" aria-hidden="true" style="flex:none;filter:drop-shadow(0 2px 3px #0007)"><polygon points="32,8 39.05,24.29 56.73,25.97 43.41,37.71 47.28,55.03 32,46 16.72,55.03 20.59,37.71 7.27,25.97 24.95,24.29" fill="url(#sg1)" stroke="url(#sg1)" stroke-width="7" stroke-linejoin="round"/><polygon points="32,8 39.05,24.29 56.73,25.97 43.41,37.71 47.28,55.03 32,46 16.72,55.03 20.59,37.71 7.27,25.97 24.95,24.29" fill="url(#sg2)" stroke="url(#sg2)" stroke-width="3" stroke-linejoin="round" transform="translate(32 34) scale(.8) translate(-32 -34)"/></svg><div><small>Gain max.</small><b id="maxwin">0,00</b></div></div>
+    <div class="sel">
+      <button class="arr" id="mm" aria-label="Moins de pièges">‹</button>
+      <div class="v"><span id="mc">3</span><small>Pièges</small></div>
+      <button class="arr" id="mp" aria-label="Plus de pièges">›</button>
+    </div>
   </div>
 
-  <button class="btn" id="go">ANALYSER LA GRILLE</button>
-  <div class="msg" id="msg">Appuyez sur le bouton pour lancer une analyse.</div>
+  <div class="row" style="display:block">
+    <div class="bet">
+      <button class="arr" id="bm" aria-label="Baisser la mise">−</button>
+      <div class="amt"><span class="betv" id="betv"></span><input id="bet" type="text" inputmode="numeric" autocomplete="off" value="100" aria-label="Montant de la mise"></div>
+      <button class="arr" id="bp" aria-label="Augmenter la mise">+</button>
+    </div>
+    <button class="btn play" id="play">Jouer</button>
+    
+  </div>
+
+  <div class="msg" id="msg">Réglez les pièges et la mise, puis appuyez sur Jouer.</div>
+
+  <section class="row lv" style="display:block">
+    <div class="lvh"><span class="lvl"><svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><polygon points="32,8 39.05,24.29 56.73,25.97 43.41,37.71 47.28,55.03 32,46 16.72,55.03 20.59,37.71 7.27,25.97 24.95,24.29" fill="url(#sg1)" stroke="url(#sg1)" stroke-width="7" stroke-linejoin="round"/></svg>MINES AI</span><div class="tabs"><button class="tb on" id="tLive">• Live</button><button class="tb" id="tMine">Les miens</button></div></div>
+    <div class="th"><span>Nom / Pari ₣</span><span>Multiplicateur</span><span>Gain ₣</span></div>
+    <div id="lvlist"></div>
+    <p class="lvn" id="lvnote">Parties simulées, générées au hasard par l’appli. Ce ne sont pas de vrais joueurs.</p>
+  </section>
 
   <div class="stats">
-    <div>Analyses effectuées<strong id="n">0</strong></div>
-    <div>Cases sûres (réel / théorie)<strong id="r">–</strong></div>
+    <div>Cases recommandées sûres<strong id="sr">–</strong></div>
+    <div>Autres cases sûres<strong id="so">–</strong></div>
   </div>
 
-  <p class="note">Simulation éducative : à chaque analyse, l’application tire une grille au hasard et vérifie vos cases. Dans un vrai jeu Mines, les pièges sont tirés au hasard : aucun outil ne peut les prédire. Les cases proposées ont exactement la même probabilité que les autres, et le compteur ci-dessus le montre : le taux réel tourne autour de la valeur théorique. Jouez avec modération.</p>
+  <p class="note">Simulation éducative avec crédits virtuels, sans lien avec un vrai casino. Dans un vrai jeu Mines, les pièges sont tirés au hasard : aucun outil ne peut les prédire. Les cases « recommandées » ont exactement la même probabilité que les autres, et les statistiques le montrent après quelques parties. Jouez avec modération.</p>
+<button class="btn analyse" id="analyse" style="margin-top:18px">ANALYSER LA GRILLE</button>
 </main>
+<nav class="nav" aria-label="Navigation"><div class="in">
+<button aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></svg>Menu</button>
+<button aria-label="Accueil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 11h2.5v9h5v-6h3v6h5v-9H21z" fill="currentColor"/></svg>Accueil</button>
+<button class="on" aria-label="Casino" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C9 6 4 9 4 13.2a4 4 0 0 0 7 2.6c-.1 2-.7 3.4-2 4.2h6c-1.3-.8-1.9-2.2-2-4.2a4 4 0 0 0 7-2.6C20 9 15 6 12 2z" fill="currentColor"/></svg>Casino</button>
+<button aria-label="Free money"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><text x="12" y="16.5" text-anchor="middle" font-size="13" font-weight="800" fill="#0c1a29" font-family="Arial,sans-serif">$</text></svg>Free money</button>
+<button aria-label="Sport"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="currentColor"/><path d="M12 7.5l3.2 2.3-1.2 3.8H10L8.8 9.8z" fill="#0c1a29"/><path d="M12 7.5V4M15.2 9.8l3.2-1M14 13.6l2 2.8M10 13.6l-2 2.8M8.8 9.8l-3.2-1" stroke="#0c1a29" stroke-width="1.2" fill="none"/></svg>Sport</button>
+</div></nav>
+
 <script>
 (function(){
-  var N=25,m=3,sel=[],cnt=0,safe=0,tot=0,$=function(i){return document.getElementById(i)};
+  var N=25, RTP=0.94, mines=3, bet=100, bal=3000000, masked=true;
+  var board=[], opened=[], rec=[], playing=false, stats={rp:0,rs:0,op:0,os:0};
+  var $=function(id){return document.getElementById(id)};
   var P='32,8 39.05,24.29 56.73,25.97 43.41,37.71 47.28,55.03 32,46 16.72,55.03 20.59,37.71 7.27,25.97 24.95,24.29';
-  var STAR='<svg viewBox="3 3 58 56" aria-hidden="true"><polygon points="'+P+'" fill="#b83a0c" stroke="#b83a0c" stroke-width="10" stroke-linejoin="round"/><polygon points="'+P+'" fill="url(#sg1)" stroke="url(#sg1)" stroke-width="6" stroke-linejoin="round"/><polygon points="'+P+'" fill="url(#sg2)" stroke="url(#sg2)" stroke-width="3.5" stroke-linejoin="round" transform="translate(32 34) scale(.76) translate(-32 -34)"/><ellipse cx="24" cy="21" rx="6" ry="2.6" fill="#fff" opacity=".45" transform="rotate(-35 24 21)"/></svg>';
-  var CROSS='<svg viewBox="0 0 64 64" style="width:92%;height:92%" aria-hidden="true"><path d="M14 14L50 50M50 14L14 50" stroke="#2c5b8a" stroke-width="16" stroke-linecap="round"/><path d="M14 14L50 50M50 14L14 50" stroke="url(#sg3)" stroke-width="11" stroke-linecap="round"/><path d="M14 14L50 50M50 14L14 50" stroke="#f2faff" stroke-width="3" stroke-linecap="round" opacity=".8" transform="translate(-1.5 -1.5)"/></svg>';
+  var STAR='<svg viewBox="3 3 58 56" style="width:100%;height:100%;filter:drop-shadow(0 0 7px #ff8a3a77) drop-shadow(0 2px 3px #000a)" aria-hidden="true"><polygon points="'+P+'" fill="#b83a0c" stroke="#b83a0c" stroke-width="10" stroke-linejoin="round"/><polygon points="'+P+'" fill="url(#sg1)" stroke="url(#sg1)" stroke-width="6" stroke-linejoin="round"/><polygon points="'+P+'" fill="url(#sg2)" stroke="url(#sg2)" stroke-width="3.5" stroke-linejoin="round" transform="translate(32 34) scale(.76) translate(-32 -34)"/><polygon points="'+P+'" fill="#fff" opacity=".22" transform="translate(30 30) scale(.45) translate(-32 -34)"/><ellipse cx="24" cy="21" rx="6" ry="2.6" fill="#fff" opacity=".45" transform="rotate(-35 24 21)"/></svg>';
+  var CROSS='<svg viewBox="0 0 64 64" style="width:92%;height:92%;filter:drop-shadow(0 0 7px #6ab4ff88) drop-shadow(0 2px 4px #000a)" aria-hidden="true"><path d="M14 14L50 50M50 14L14 50" stroke="#2c5b8a" stroke-width="16" stroke-linecap="round"/><path d="M14 14L50 50M50 14L14 50" stroke="url(#sg3)" stroke-width="11" stroke-linecap="round"/><path d="M14 14L50 50M50 14L14 50" stroke="#f2faff" stroke-width="3" stroke-linecap="round" opacity=".8" transform="translate(-1.5 -1.5)"/></svg>';
+  var gridEl=$('grid'), msg=$('msg'), cells=[];
+  function fmt(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}
   function rnd(n){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
   function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
-  function all(){return Array.from({length:N},function(_,i){return i})}
-  var cells=[],g=$('grid'),msg=$('msg'),done=false;
-  for(var i=0;i<N;i++){(function(i){var b=document.createElement('button');b.className='cell';b.setAttribute('aria-label','Case '+(i+1));b.onclick=function(){tap(i)};g.appendChild(b);cells.push(b)})(i)}
-  function clear(){cells.forEach(function(c){c.className='cell';c.innerHTML=''});sel=[];done=false}
-  function tap(i){
-    if(done)clear();
-    var k=sel.indexOf(i);
-    if(k>=0){sel.splice(k,1);cells[i].classList.remove('sel')}
-    else if(sel.length<4){sel.push(i);cells[i].classList.add('sel')}
-    else msg.textContent='4 cases au maximum. Touchez une case choisie pour la retirer.';
+  // multiplicateur après k cases sûres : produit de (25-i)/(25-m-i), RTP 94 %
+  function mult(k){var m=1;for(var i=0;i<k;i++)m*=(N-i)/(N-mines-i);return m*RTP}
+
+  for(var i=0;i<N;i++){(function(i){
+    var b=document.createElement('button');b.className='cell';b.setAttribute('aria-label','Case '+(i+1));
+    b.addEventListener('click',function(){pick(i)});gridEl.appendChild(b);cells.push(b);
+  })(i)}
+
+  function save(){try{localStorage.setItem('minesai',JSON.stringify({bal:bal,stats:stats,mines:mines,bet:bet,masked:masked}))}catch(e){}}
+  function load(){try{var d=JSON.parse(localStorage.getItem('minesai')||'null');if(d){if(d.bal>=1)bal=d.bal;if(d.stats)stats=d.stats;if(d.mines>=1&&d.mines<=7)mines=d.mines;bet=Math.max(1,Math.min(d.bet||bet,Math.floor(bal)));masked=d.masked!==false}}catch(e){}}
+  function render(){save();
+    $('bal').textContent=masked?'••••':Math.round(bal).toLocaleString('fr-FR');var b2=fmt(bal).split(',');$('bal2').innerHTML=masked?'••••':b2[0]+'<i>,'+b2[1]+'&nbsp;₣</i>';
+    $('mc').textContent=mines;$('bet').value=bet;
+    var bp=fmt(bet).split(',');$('betv').innerHTML=bp[0]+'<i>,'+bp[1]+'&nbsp;₣</i>';
+    $('maxwin').innerHTML=fmt(bet*mult(N-mines))+'<span class="cur">&nbsp;₣</span>';
+    ['mm','mp','bm','bp','bet'].forEach(function(id){$(id).disabled=playing});
+    $('mm').disabled=playing||mines<=1;$('mp').disabled=playing||mines>=7;
+    $('bm').disabled=playing||bet<=10;$('bp').disabled=playing||bet+10>bal;
+    var p=$('play');
+    if(playing&&opened.length){var cw=fmt(bet*mult(opened.length)).split(',');p.innerHTML='<small style="display:block;font-size:15px;font-weight:500;opacity:.9">Retirer</small><span style="display:block;font-size:28px;font-weight:800;text-shadow:0 1px 2px #0004">'+cw[0]+'<span style="font-size:22px;font-weight:700;opacity:.65">,'+cw[1]+'&nbsp;F CFA</span></span>';p.classList.add('cash')}
+    else{p.textContent=playing?'Choisissez une case':'Jouer';p.classList.remove('cash')}
+    var k=opened.length;
+    $('steprow').style.display=playing?'flex':'none';$('gainrow').style.display=playing?'none':'flex';
+    if(playing){
+      $('nextamt').innerHTML=fmt(bet*mult(k+1))+'<span class="cur">&nbsp;F CFA</span>';
+      $('chips').innerHTML=(k>0?'<span class="chp on">X'+mult(k).toFixed(2)+'</span>':'')+'<span class="chp">X'+mult(k+1).toFixed(2)+'</span>';
+    }
+    $('sr').textContent=stats.rp?Math.round(stats.rs/stats.rp*100)+' % ('+stats.rp+')':'–';
+    $('so').textContent=stats.op?Math.round(stats.os/stats.op*100)+' % ('+stats.op+')':'–';
   }
-  function analyse(){
-    clear2();
-    var picks=sel.slice();
-    if(picks.length<4){var remaining=shuffle(all().filter(function(i){return picks.indexOf(i)<0;}));picks=picks.concat(remaining.slice(0,4-picks.length));}
-    var mines=shuffle(all()).slice(0,m);
-    var hits=0;
+
+  function resetBoard(){cells.forEach(function(c){c.className='cell';c.textContent=''});opened=[];rec=[]}
+
+  function start(){
+    if(bet<1){msg.textContent='Saisissez le montant de votre mise.';return}
+    if(bet>bal){msg.textContent='Crédits insuffisants. Baissez la mise.';return}
+    resetBoard();
+    var idx=shuffle(Array.from({length:N},function(_,k){return k}));
+    board=new Array(N).fill(false);idx.slice(0,mines).forEach(function(k){board[k]=true});
+    bal-=bet;playing=true;
+    msg.innerHTML='Manche lancée : <em>'+mines+'</em> piège'+(mines>1?'s':'')+' caché'+(mines>1?'s':'')+'. Touchez une case.';
+    render();
+  }
+
+  function finish(){
+    playing=false;
     cells.forEach(function(c,j){
-      var isMine=mines.indexOf(j)>=0,isPick=picks.indexOf(j)>=0;
-      c.className='cell out'+(isPick?' rec':' ghost');
-      c.innerHTML=isMine?CROSS:STAR;
+      c.classList.remove('rec');
+      if(opened.indexOf(j)<0){if(board[j]){c.classList.add('mine','ghost');c.innerHTML=CROSS}else{c.classList.add('safe','ghost');c.innerHTML=STAR}}
     });
-    picks.forEach(function(p){if(mines.indexOf(p)<0)hits++});
-    cnt++;tot+=picks.length;safe+=hits;sel=[];done=true;
-    var th=(N-m)/N*100;
-    msg.innerHTML='<em>'+hits+' case'+(hits>1?'s':'')+' sûre'+(hits>1?'s':'')+' sur '+picks.length+'</em> dans cette grille simulée.<br>Probabilité théorique d’une case sûre : <em>'+th.toFixed(1)+' %</em>, la même pour toutes les cases.';
-    $('n').textContent=cnt;
-    $('r').textContent=Math.round(safe/tot*100)+' % / '+Math.round(th)+' %';
+    if(bal<10)bal=3000000;
+    render();
   }
-  function clear2(){cells.forEach(function(c,j){if(sel.indexOf(j)<0){c.className='cell';c.innerHTML=''}else{c.innerHTML='';c.className='cell sel'}});done=false}
-  function setM(n){m=n;$('mc').textContent=n;$('mm').disabled=n<=1;$('mp').disabled=n>=7;cnt=0;safe=0;tot=0;$('n').textContent=0;$('r').textContent='–';clear();msg.textContent='Nouveau réglage : '+n+' piège'+(n>1?'s':'')+'. Compteurs remis à zéro.'}
-  $('mm').onclick=function(){setM(m-1)};$('mp').onclick=function(){setM(m+1)};
-  $('go').onclick=analyse;
-  $('mm').disabled=false;
+
+  function cashout(){
+    var w=bet*mult(opened.length);bal+=w;
+    msg.innerHTML='Gain retiré : <em>'+fmt(w)+'</em> crédits (×'+mult(opened.length).toFixed(2)+').';
+    hist.unshift({name:'Vous',bet:bet,mult:mult(opened.length),win:w});lv();var t=$('toast');t.innerHTML='<div><b>Votre gain ! 🎉</b><br><small>Retrait sur <em>x'+mult(opened.length).toFixed(2)+'</em></small></div><div class="amt2">'+fmt(w)+'<span class="cur">&nbsp;F CFA</span></div>';
+    t.classList.add('show');clearTimeout(window._tt);window._tt=setTimeout(function(){t.classList.remove('show')},3500);
+    finish();
+  }
+
+  function pick(k){
+    if(!playing){msg.textContent='Appuyez d’abord sur Jouer.';return}
+    if(opened.indexOf(k)>=0)return;
+    var wasRec=rec.indexOf(k)>=0;
+    opened.push(k);cells[k].classList.remove('rec');
+    wasRec?stats.rp++:stats.op++;
+    if(board[k]){
+      cells[k].classList.add('mine');cells[k].innerHTML=CROSS;
+      hist.unshift({name:'Vous',bet:bet,mult:null,win:0});lv();msg.innerHTML='Piège touché. Mise perdue : <em>'+bet+'</em> crédits.';
+      finish();
+    }else{
+      cells[k].classList.add('safe');cells[k].innerHTML=STAR;
+      wasRec?stats.rs++:stats.os++;
+      rec=rec.filter(function(r){return r!==k});
+      if(opened.length===N-mines){cashout();return}
+      msg.innerHTML='Case sûre. Gain actuel : <em>'+fmt(bet*mult(opened.length))+'</em> (×'+mult(opened.length).toFixed(2)+').';
+      render();
+    }
+  }
+
+  function analyse(){
+    if(!playing){msg.textContent='Lancez une manche avec Jouer, puis analysez la grille.';return}
+    cells.forEach(function(c,k){if(opened.indexOf(k)<0)c.classList.remove('rec')});
+    var h=cells.map(function(_,k){return k}).filter(function(k){return opened.indexOf(k)<0});
+    rec=shuffle(h.slice()).slice(0,3);
+    rec.forEach(function(k){cells[k].classList.add('rec')});
+    var p=Math.round((h.length-mines)/h.length*1000)/10;
+    msg.innerHTML='Cases dorées : suggestion de simulation. Probabilité de case sûre : <em>'+p+' %</em>, identique pour chaque case cachée.';
+  }
+
+  $('play').addEventListener('click',function(){
+    if(!playing)start();else if(opened.length)cashout();
+  });
+  $('analyse').addEventListener('click',analyse);
+  $('back').addEventListener('click',function(){msg.textContent='Rien à retourner : tout se passe dans cette page.'});
+  $('mute').addEventListener('click',function(){this.classList.toggle('off')});
+  $('how').addEventListener('click',function(){$('dlg').classList.add('show')});
+  $('dlgx').addEventListener('click',function(){$('dlg').classList.remove('show')});
+  $('eye').addEventListener('click',function(){masked=!masked;render()});
+  $('refill').addEventListener('click',function(){if(playing)return;bal=3000000;render();msg.textContent='Simulation : crédits virtuels rechargés. Aucun vrai dépôt n’est effectué.'});
+  $('bet').addEventListener('input',function(){
+    var v=parseInt(this.value.replace(/\D/g,''),10)||0;
+    bet=Math.min(v,Math.floor(bal));
+    if(v>bet)this.value=bet||'';
+    $('maxwin').innerHTML=fmt(bet*mult(N-mines))+'<span class="cur">&nbsp;₣</span>';
+  });
+  $('bet').addEventListener('blur',function(){bet=Math.max(1,bet);render()});
+  $('bet').addEventListener('focus',function(){this.select()});
+  $('mm').addEventListener('click',function(){mines--;render()});
+  $('mp').addEventListener('click',function(){mines++;render()});
+  $('bm').addEventListener('click',function(){bet=Math.max(10,bet-10);render()});
+  $('bp').addEventListener('click',function(){bet=Math.min(Math.floor(bal/10)*10,bet+10);render()});
+  Array.prototype.forEach.call(document.querySelectorAll('.nav button:not(.on)'),function(b){b.addEventListener('click',function(){msg.textContent='Cette section n’existe pas dans la simulation.'})});
+  var hist=[],liveRows=[],tab='live',NAMES=['Koffi','Awa','Moussa','Fatou','Ibrahim','Aminata','Yao','Mariam','Serge','Kader','Nadia','Jules'];
+  function simRound(){
+    var m=[1,3,3,5,7,10][rnd(6)],k=1+rnd(6),bt=[100,200,500,1000,2000,5000,10000][rnd(7)];
+    var all=function(){return shuffle(Array.from({length:N},function(_,i){return i}))};
+    var ms=all().slice(0,m),pk=all().slice(0,k);
+    var hit=pk.some(function(p){return ms.indexOf(p)>=0});
+    var mu=1;for(var i=0;i<k;i++)mu*=(N-i)/(N-m-i);mu*=RTP;
+    return{name:NAMES[rnd(NAMES.length)]+'•••'+(10+rnd(90)),bet:bt,mult:hit?null:mu,win:hit?0:bt*mu};
+  }
+  function rowHTML(r){return '<div class="lr"><span>'+r.name+'<small>'+fmt(r.bet)+' ₣</small></span><span>'+(r.mult?'x'+r.mult.toFixed(2):'—')+'</span><span class="'+(r.mult?'w':'l')+'">'+(r.mult?fmt(r.win):'0,00')+'</span></div>'}
+  function lv(){
+    var L=tab==='live'?liveRows:hist;
+    $('lvlist').innerHTML=L.length?L.slice(0,8).map(rowHTML).join(''):'<p class="lvn">Aucune partie pour le moment.</p>';
+    $('tLive').classList.toggle('on',tab==='live');$('tMine').classList.toggle('on',tab==='mine');
+    $('lvnote').style.display=tab==='live'?'block':'none';
+  }
+  $('tLive').addEventListener('click',function(){tab='live';lv()});
+  $('tMine').addEventListener('click',function(){tab='mine';lv()});
+  for(var q=0;q<6;q++)liveRows.push(simRound());
+  setInterval(function(){liveRows.unshift(simRound());liveRows.length=Math.min(liveRows.length,12);if(tab==='live')lv()},2600);
+  lv();
+  load();render();
 })();
 </script>
 <script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
