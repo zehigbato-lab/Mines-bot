@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINES AI GRID</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#080d1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MINES GRID">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{color-scheme:dark;--bg:#080d1c;--panel:#181c33;--in:#0b0f1f;--text:#eef3ff;--mute:#8d9bb8;--gold:#f2c14e;--green:#22d27a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#080d1c}}
+:root[data-theme="dark"]{--bg:#080d1c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#080d1c radial-gradient(800px 500px at 50% 0,#10224a,#080d1c 65%);color:var(--text);font:16px/1.45 "Segoe UI",Roboto,system-ui,sans-serif;min-height:100vh}
+main{max-width:460px;margin:0 auto;padding:16px 14px 36px}
+h1{margin:0;text-align:center;font:800 22px Georgia,serif;letter-spacing:.04em;color:var(--gold)}
+h1 span{color:#35c3e0}
+.sub{text-align:center;color:var(--mute);font-size:13.5px;margin:4px 0 14px}
+.frame{padding:clamp(14px,5vw,22px);border-radius:38px;border:4px solid transparent;background:linear-gradient(160deg,#0c1328,#080d1c) padding-box,linear-gradient(160deg,#5f86b3,#223f6e 50%,#4f78a8) border-box;box-shadow:inset 0 0 40px #0a2a6a33,0 0 20px #2a6df455,0 12px 30px #000a}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(12px,3.8vw,18px)}
+.cell{aspect-ratio:1;border-radius:22%;border:3px solid #7f8fb0;border-top-color:#8fc6d9;border-bottom-color:#7fd0e2;background:radial-gradient(circle at 30% 78%,#0a566b66 0 10%,transparent 11%),radial-gradient(circle at 66% 38%,#0a566b44 0 13%,transparent 14%),linear-gradient(180deg,#38b8d4 0%,#1c97b0 45%,#0d6a82 100%);cursor:pointer;display:grid;place-items:center;padding:0;transition:transform .15s,filter .2s;box-shadow:inset 0 2px 3px #c4f3fb66,inset 0 0 10px #7fe3f544,inset 0 -5px 7px #0a506666,0 0 10px #35c3e044,0 6px 12px #000a,0 0 0 3px #0e1630}
+.cell:active{transform:scale(.91);filter:brightness(1.3)}
+.cell.sel,.cell.rec{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 0 18px #f2c14e88;animation:pulse 1.6s ease-in-out infinite}
+.cell.out{background:transparent;border-color:transparent;box-shadow:none;animation:pop .3s}
+.cell.out.rec{box-shadow:0 0 0 2px var(--gold),0 0 18px #f2c14e88;border-color:var(--gold)}
+.cell.ghost{opacity:.55}
+.cell:focus-visible,.btn:focus-visible,.arr:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.cell svg{width:100%;height:100%;filter:drop-shadow(0 2px 3px #000a)}
+@keyframes pulse{50%{box-shadow:0 0 0 2px var(--gold),0 0 28px #f2c14ecc}}
+@keyframes pop{0%{transform:scale(.4);opacity:.3}60%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel);border-radius:26px;padding:14px;margin-top:12px}
+.sel2{display:flex;align-items:center;gap:6px;background:var(--in);border-radius:22px;padding:8px 10px;min-width:150px;justify-content:space-between;text-align:center}
+.arr{width:34px;height:40px;border:0;background:transparent;color:#8f9bd8;font-size:26px;cursor:pointer}
+.arr:disabled{opacity:.3}
+.sel2 b{font-size:27px;line-height:1.05}
+.sel2 small{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.lbl{font-size:14px;color:var(--mute)}
+.btn{width:100%;margin-top:12px;border:0;border-radius:16px;padding:17px;background:#0a75ff;color:#fff;font-family:inherit;font-size:18px;font-weight:700;letter-spacing:.06em;cursor:pointer;transition:transform .15s}
+.btn:active{transform:scale(.98)}
+.msg{min-height:48px;margin-top:12px;text-align:center;font-size:14px}
+.msg em{color:var(--gold);font-style:normal;font-weight:700}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.stats div{background:var(--panel);border-radius:18px;padding:12px;font-size:12.5px;color:var(--mute)}
+.stats strong{display:block;font-size:20px;color:var(--green)}
+.note{font-size:12.5px;color:var(--mute);border-left:3px solid var(--gold);padding-left:10px;margin-top:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa653"/><stop offset="1" stop-color="#d6431a"/></linearGradient><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3b6"/><stop offset=".5" stop-color="#ffb35e"/><stop offset="1" stop-color="#f2802f"/></linearGradient><linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f6ff"/><stop offset="1" stop-color="#68a2d2"/></linearGradient></defs></svg>
+<main>
+  <h1>MINES <span>AI</span> GRID</h1>
+  <p class="sub">Simulation pédagogique : analysez la grille</p>
+
+  <div class="frame"><div class="grid" id="grid" role="grid" aria-label="Grille de 25 cases"></div></div>
+
+  <div class="row">
+    <span class="lbl">Touchez des cases pour les choisir, ou laissez l’analyse en proposer 3.</span>
+    <div class="sel2"><button class="arr" id="mm" aria-label="Moins de pièges">‹</button><div><b id="mc">3</b><small>Pièges</small></div><button class="arr" id="mp" aria-label="Plus de pièges">›</button></div>
+  </div>
+
+  <button class="btn" id="go">ANALYSER LA GRILLE</button>
+  <div class="msg" id="msg">Appuyez sur le bouton pour lancer une analyse.</div>
+
+  <div class="stats">
+    <div>Analyses effectuées<strong id="n">0</strong></div>
+    <div>Cases sûres (réel / théorie)<strong id="r">–</strong></div>
+  </div>
+
+  <p class="note">Simulation éducative : à chaque analyse, l’application tire une grille au hasard et vérifie vos cases. Dans un vrai jeu Mines, les pièges sont tirés au hasard : aucun outil ne peut les prédire. Les cases proposées ont exactement la même probabilité que les autres, et le compteur ci-dessus le montre : le taux réel tourne autour de la valeur théorique. Jouez avec modération.</p>
+</main>
+<script>
+(function(){
+  var N=25,m=3,sel=[],cnt=0,safe=0,tot=0,$=function(i){return document.getElementById(i)};
+  var P='32,8 39.05,24.29 56.73,25.97 43.41,37.71 47.28,55.03 32,46 16.72,55.03 20.59,37.71 7.27,25.97 24.95,24.29';
+  var STAR='<svg viewBox="3 3 58 56" aria-hidden="true"><polygon points="'+P+'" fill="#b83a0c" stroke="#b83a0c" stroke-width="10" stroke-linejoin="round"/><polygon points="'+P+'" fill="url(#sg1)" stroke="url(#sg1)" stroke-width="6" stroke-linejoin="round"/><polygon points="'+P+'" fill="url(#sg2)" stroke="url(#sg2)" stroke-width="3.5" stroke-linejoin="round" transform="translate(32 34) scale(.76) translate(-32 -34)"/><ellipse cx="24" cy="21" rx="6" ry="2.6" fill="#fff" opacity=".45" transform="rotate(-35 24 21)"/></svg>';
+  var CROSS='<svg viewBox="0 0 64 64" style="width:92%;height:92%" aria-hidden="true"><path d="M14 14L50 50M50 14L14 50" stroke="#2c5b8a" stroke-width="16" stroke-linecap="round"/><path d="M14 14L50 50M50 14L14 50" stroke="url(#sg3)" stroke-width="11" stroke-linecap="round"/><path d="M14 14L50 50M50 14L14 50" stroke="#f2faff" stroke-width="3" stroke-linecap="round" opacity=".8" transform="translate(-1.5 -1.5)"/></svg>';
+  function rnd(n){var a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}
+  function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t}return a}
+  function all(){return Array.from({length:N},function(_,i){return i})}
+  var cells=[],g=$('grid'),msg=$('msg'),done=false;
+  for(var i=0;i<N;i++){(function(i){var b=document.createElement('button');b.className='cell';b.setAttribute('aria-label','Case '+(i+1));b.onclick=function(){tap(i)};g.appendChild(b);cells.push(b)})(i)}
+  function clear(){cells.forEach(function(c){c.className='cell';c.innerHTML=''});sel=[];done=false}
+  function tap(i){
+    if(done)clear();
+    var k=sel.indexOf(i);
+    if(k>=0){sel.splice(k,1);cells[i].classList.remove('sel')}
+    else if(sel.length<5){sel.push(i);cells[i].classList.add('sel')}
+    else msg.textContent='5 cases au maximum. Touchez une case choisie pour la retirer.';
+  }
+  function analyse(){
+    clear2();
+    var picks=sel.length?sel.slice():shuffle(all()).slice(0,3);
+    var mines=shuffle(all()).slice(0,m);
+    var hits=0;
+    cells.forEach(function(c,j){
+      var isMine=mines.indexOf(j)>=0,isPick=picks.indexOf(j)>=0;
+      c.className='cell out'+(isPick?' rec':' ghost');
+      c.innerHTML=isMine?CROSS:STAR;
+    });
+    picks.forEach(function(p){if(mines.indexOf(p)<0)hits++});
+    cnt++;tot+=picks.length;safe+=hits;sel=[];done=true;
+    var th=(N-m)/N*100;
+    msg.innerHTML='<em>'+hits+' case'+(hits>1?'s':'')+' sûre'+(hits>1?'s':'')+' sur '+picks.length+'</em> dans cette grille simulée.<br>Probabilité théorique d’une case sûre : <em>'+th.toFixed(1)+' %</em>, la même pour toutes les cases.';
+    $('n').textContent=cnt;
+    $('r').textContent=Math.round(safe/tot*100)+' % / '+Math.round(th)+' %';
+  }
+  function clear2(){cells.forEach(function(c,j){if(sel.indexOf(j)<0){c.className='cell';c.innerHTML=''}else{c.innerHTML='';c.className='cell sel'}});done=false}
+  function setM(n){m=n;$('mc').textContent=n;$('mm').disabled=n<=1;$('mp').disabled=n>=7;cnt=0;safe=0;tot=0;$('n').textContent=0;$('r').textContent='–';clear();msg.textContent='Nouveau réglage : '+n+' piège'+(n>1?'s':'')+'. Compteurs remis à zéro.'}
+  $('mm').onclick=function(){setM(m-1)};$('mp').onclick=function(){setM(m+1)};
+  $('go').onclick=analyse;
+  $('mm').disabled=false;
+})();
+</script>
+<script>if("serviceWorker"in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}</script>
+</body>
+</html>
