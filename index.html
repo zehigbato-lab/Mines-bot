@@ -55,12 +55,12 @@ h1 span{color:#35c3e0}
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="sg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffa653"/><stop offset="1" stop-color="#d6431a"/></linearGradient><linearGradient id="sg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3b6"/><stop offset=".5" stop-color="#ffb35e"/><stop offset="1" stop-color="#f2802f"/></linearGradient><linearGradient id="sg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f6ff"/><stop offset="1" stop-color="#68a2d2"/></linearGradient></defs></svg>
 <main>
   <h1>MINES <span>AI</span> GRID</h1>
-  <p class="sub">Simulation pédagogique : analysez la grille</p>
+  <p class="sub">Simulation pédagogique : 4 cases proposées par analyse</p>
 
   <div class="frame"><div class="grid" id="grid" role="grid" aria-label="Grille de 25 cases"></div></div>
 
   <div class="row">
-    <span class="lbl">Touchez des cases pour les choisir, ou laissez l’analyse en proposer 3.</span>
+    <span class="lbl">Choisissez jusqu’à 4 cases, ou laissez l’analyse en proposer 4.</span>
     <div class="sel2"><button class="arr" id="mm" aria-label="Moins de pièges">‹</button><div><b id="mc">3</b><small>Pièges</small></div><button class="arr" id="mp" aria-label="Plus de pièges">›</button></div>
   </div>
 
@@ -90,12 +90,13 @@ h1 span{color:#35c3e0}
     if(done)clear();
     var k=sel.indexOf(i);
     if(k>=0){sel.splice(k,1);cells[i].classList.remove('sel')}
-    else if(sel.length<5){sel.push(i);cells[i].classList.add('sel')}
-    else msg.textContent='5 cases au maximum. Touchez une case choisie pour la retirer.';
+    else if(sel.length<4){sel.push(i);cells[i].classList.add('sel')}
+    else msg.textContent='4 cases au maximum. Touchez une case choisie pour la retirer.';
   }
   function analyse(){
     clear2();
-    var picks=sel.length?sel.slice():shuffle(all()).slice(0,3);
+    var picks=sel.slice();
+    if(picks.length<4){var remaining=shuffle(all().filter(function(i){return picks.indexOf(i)<0;}));picks=picks.concat(remaining.slice(0,4-picks.length));}
     var mines=shuffle(all()).slice(0,m);
     var hits=0;
     cells.forEach(function(c,j){
